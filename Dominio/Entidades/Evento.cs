@@ -1,27 +1,30 @@
-﻿namespace Obligatorio.Dominio.Entidades
+﻿using Obligatorio.Dominio.Enums;
+using EventoTipo = Obligatorio.Dominio.Enums.TipoEvento.TipoEventoEnum;
+namespace Obligatorio.Dominio.Entidades
 {
     public class Evento
     {
         private int aId;
         private string aNombre;
         private DateTime aFecha;
-        private string aTipoEvento; // Agregado el campo TipoEvento
+        private EventoTipo aTipoEvento;
         private string aUbicacion;
         private TimeSpan aHoraInicio;
         private TimeSpan aHoraFin;
         private int aCantAsistentes;
+      
 
         public int Id { get { return aId; } set { aId = value; } }
         public string Nombre { get { return aNombre; } set { aNombre = value; } }
         public DateTime Fecha { get { return aFecha; } set { aFecha = value; } }
-        public string TipoEvento { get { return aTipoEvento; } set { aTipoEvento = value; } } 
+        public EventoTipo TipoEvento { get { return aTipoEvento; } set { aTipoEvento = value; }}
         public string Ubicacion { get { return aUbicacion; } set { aUbicacion = value; } }
         public TimeSpan HoraInicio { get { return aHoraInicio; } set { aHoraInicio = value; } }
         public TimeSpan HoraFin { get { return aHoraFin; } set { aHoraFin = value; } }
         public int CantAsistentes { get { return aCantAsistentes; } set { aCantAsistentes = value; } }
 
-        // Constructor
-        public Evento(int pId, string pNombre, DateTime pFecha, string pTipoEvento, string pUbicacion, TimeSpan pHoraInicio, TimeSpan pHoraFin, int pCantAsistentes)
+       
+        public Evento(int pId, string pNombre, DateTime pFecha, EventoTipo pTipoEvento, string pUbicacion, TimeSpan pHoraInicio, TimeSpan pHoraFin, int pCantAsistentes)
         {
             aId = pId;
             aNombre = pNombre;
@@ -32,5 +35,7 @@
             aHoraFin = pHoraFin;
             aCantAsistentes = pCantAsistentes;
         }
+
+     
     }
 }

@@ -8,24 +8,28 @@ namespace Obligatorio.Pages.Contrataciones
 {
     public class EliminarModel : PageModel
     {
-        public Contratacion contratacion { get; set; }
+        public Contratacion contratacion { get; set; } = null!;
 
-        public void OnGet(int id)
+        public IActionResult OnGet(int id)
         {
             Controladora unaControladora = new Controladora();
-            unaControladora.ListarContrataciones();
-            contratacion = unaControladora.BuscarContratacion(id);
+            var unaContratacion = unaControladora.BuscarContratacion(id);
+
+            if (unaContratacion == null)
+            {
+                return NotFound();
+            }
+
+            contratacion = unaContratacion;
+            return Page();
         }
 
-        public IActionResult OnPostEliminar()
+        public IActionResult OnPostEliminar(int id)
         {
-            int Id = int.Parse(Request.Form["id"]);
-
             Controladora unaControladora = new Controladora();
-            unaControladora.ListarContrataciones();
-            unaControladora.BajaContratacion(Id);
+            unaControladora.BajaContratacion(id);
 
-            return Redirect("./ListarContrataciones");
+            return RedirectToPage("./ListarContrataciones");
         }
     }
 }

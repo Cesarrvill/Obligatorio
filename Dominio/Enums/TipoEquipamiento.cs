@@ -4,15 +4,17 @@
     {
         public enum TipoEquipamento
         {
+
             SeleccionarUnTipo,
-
-            Casamiento,
-            Cumpleaños,
-            FiestaDe15,
-            FiestaDeDisfraces,
-            FiestaDeGraduacion,
-            FiestaDeNavidad
-
+            Camara,
+            Microfono,
+            Parlante,
+            Proyector,
+            Consola,
+            Pantalla,
+            Luces,
+            Estructura,
+            Cable
         }
 
     }

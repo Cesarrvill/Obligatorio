@@ -75,31 +75,28 @@ namespace Obligatorio.Persistencia
         }
         #endregion
 
+        #region " Contratacion "
 
-
-
-
-        #region  Contrataciones 
         public List<Contratacion> ListaContrataciones()
         {
             return new PContratacion().ListaContrataciones();
         }
+
         public bool AltaContratacion(Contratacion mContratacion)
         {
             return new PContratacion().Alta(mContratacion);
         }
+
         public bool BajaContratacion(int pId)
         {
             return new PContratacion().Baja(pId);
         }
-        public bool ModificarContratacion(Contratacion mContratacion)
-        {
-            return new PContratacion().Modificar(mContratacion);
-        }
+
         public int ProximoContratacionId()
         {
             return new PContratacion().ProximoId();
         }
+
         #endregion
 
 

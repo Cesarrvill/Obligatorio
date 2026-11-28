@@ -1,16 +1,18 @@
+using System;
+using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Obligatorio.Dominio;
 using Obligatorio.Dominio.Entidades;
-using Obligatorio.Dominio.Enums;
-using System.Security.Cryptography;
+using EventoTipo = Obligatorio.Dominio.Enums.TipoEvento.TipoEventoEnum;
 
 namespace Obligatorio.Pages.Eventos
 {
     public class AltaModel : PageModel
     {
-        public string Mensaje { get; set; }
-        public int id { get; set; } = 0;
+        public string Mensaje { get; set; } = "";
+        public int id { get; set; }
+
         public void OnGet()
         {
             Controladora unaControladora = new Controladora();
@@ -21,66 +23,91 @@ namespace Obligatorio.Pages.Eventos
         {
             try
             {
-                if (Request.Form["id"] == "")
-                {
-                    throw new Exception("Debe ingresar el ID del Evento");
-                }
-                if (!int.TryParse(Request.Form["id"], out _))
-                {
-                    throw new Exception("El ID del Evento debe ser un numero");
-                }
-                if (Request.Form["nombre"] == "")
-                {
-                    throw new Exception("Debe ingresar el Nombre del Evento");
-                }
-                if (Request.Form["fecha"] == "")
-                {
-                    throw new Exception("Debe ingresar la Fecha del Evento");
-                }
-                if (Request.Form["TipoEvento"] == "")
-                {
-                    throw new Exception("Debe ingresar el Tipo de Evento");
-                }
-                if (Request.Form["Ubicacion"] == "")
-                {
-                    throw new Exception("Debe ingresar la Ubicación del Evento");
-                }
-                if (Request.Form["HoraInicio"] == "")
-                {
-                    throw new Exception("Debe ingresar la Hora de Inicio del Evento");
-                }
-                if (Request.Form["HoraFin"] == "")
-                {
-                    throw new Exception("Debe ingresar la Hora de Fin del Evento");
-                }
-                if (Request.Form["CantAsistentes"] == "")
-                {
-                    throw new Exception("Debe ingresar la Cantidad de Asistentes del Evento");
-                }
-
-                int Id = int.Parse(Request.Form["id"]);
-                string Nombre = Request.Form["nombre"];
-                DateTime Fecha = DateTime.Parse(Request.Form["fecha"]);
-                string TipoEvento = Request.Form["TipoEvento"];
-                string Ubicacion = Request.Form["Ubicacion"];
-                TimeSpan HoraInicio = TimeSpan.Parse(Request.Form["HoraInicio"]);
-                TimeSpan HoraFin = TimeSpan.Parse(Request.Form["HoraFin"]);
-                int CantAsistentes = int.Parse(Request.Form["CantAsistentes"]);
-
-
-
-
-                Evento unEvento = new Evento(Id, Nombre, Fecha, TipoEvento, Ubicacion, HoraInicio, HoraFin, CantAsistentes);
-
                 Controladora unaControladora = new Controladora();
+                id = unaControladora.ProximoIdEvento();
 
-                unaControladora.AltaEvento(unEvento);
-                return Redirect("/PageEventos/ListarEventos");
+                string nombre = Request.Form["nombre"].ToString().Trim();
+                string ubicacion = Request.Form["Ubicacion"].ToString().Trim();
 
+                if (string.IsNullOrWhiteSpace(nombre))
+                {
+                    throw new Exception("Debe ingresar el nombre del evento.");
+                }
+
+                if (!DateTime.TryParseExact(
+                    Request.Form["fecha"].ToString(),
+                    "yyyy-MM-dd",
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.None,
+                    out DateTime fecha))
+                {
+                    throw new Exception("Debe ingresar una fecha válida.");
+                }
+
+                if (!int.TryParse(Request.Form["tipo"].ToString(), out int valorTipo)
+                    || !Enum.IsDefined(typeof(EventoTipo), valorTipo)
+                    || valorTipo == (int)EventoTipo.SeleccionarUnTipo)
+                {
+                    Mensaje = "Debe seleccionar un tipo de evento válido.";
+                    return Page();
+                }
+
+                EventoTipo tipoEvento = (EventoTipo)valorTipo;
+
+                if (string.IsNullOrWhiteSpace(ubicacion))
+                {
+                    throw new Exception("Debe ingresar la ubicación del evento.");
+                }
+
+                if (!TimeSpan.TryParse(
+                    Request.Form["HoraInicio"].ToString(),
+                    CultureInfo.InvariantCulture,
+                    out TimeSpan horaInicio)
+                    || horaInicio < TimeSpan.Zero
+                    || horaInicio >= TimeSpan.FromDays(1))
+                {
+                    throw new Exception("Debe ingresar una hora de inicio válida.");
+                }
+
+                if (!TimeSpan.TryParse(
+                    Request.Form["HoraFin"].ToString(),
+                    CultureInfo.InvariantCulture,
+                    out TimeSpan horaFin)
+                    || horaFin < TimeSpan.Zero
+                    || horaFin >= TimeSpan.FromDays(1))
+                {
+                    throw new Exception("Debe ingresar una hora de fin válida.");
+                }
+
+                if (!int.TryParse(
+                    Request.Form["CantAsistentes"].ToString(),
+                    out int cantAsistentes)
+                    || cantAsistentes < 0)
+                {
+                    throw new Exception("Debe ingresar una cantidad de asistentes válida.");
+                }
+
+                Evento unEvento = new Evento(
+                    id,
+                    nombre,
+                    fecha,
+                    tipoEvento,
+                    ubicacion,
+                    horaInicio,
+                    horaFin,
+                    cantAsistentes);
+
+                if (!unaControladora.AltaEvento(unEvento))
+                {
+                    Mensaje = "No se pudo guardar el evento.";
+                    return Page();
+                }
+
+                return RedirectToPage("./ListarEventos");
             }
-            catch (Exception Error)
+            catch (Exception error)
             {
-                Mensaje = Error.Message;
+                Mensaje = error.Message;
                 return Page();
             }
         }

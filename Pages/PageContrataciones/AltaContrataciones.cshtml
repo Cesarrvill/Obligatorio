@@ -3,42 +3,196 @@
 @{
     ViewData["Title"] = "Agregar Contratación";
 }
+
 <div class="text-left">
     <h1 class="display-4 text-center">Agregar una Contratación</h1>
     <hr />
+
     <form method="post">
         <div class="row">
-            <div class="col-sm-4">
+            <div class="col-sm-3">
                 <div class="form-group">
-                    <label for="id">ID:</label>
-                    <input class="form-control" type="text" name="id" id="id" asp-for="id" disabled />
+                    <label asp-for="Contratacion.Id">ID:</label>
+                    <input class="form-control" type="text"
+                           asp-for="Contratacion.Id" readonly />
                 </div>
+            </div>
+            <div class="col-sm-3">
                 <div class="form-group">
-                    <label for="fecha">Fecha:</label>
-                    <input class="form-control" type="date" name="fecha" id="fecha" />
+                    <label asp-for="Contratacion.Fecha">Fecha:</label>
+                    <input class="form-control" type="date"
+                           asp-for="Contratacion.Fecha" />
                 </div>
+            </div>
+            <div class="col-sm-3">
                 <div class="form-group">
-                    <label for="fechaInicio">Fecha de Inicio:</label>
-                    <input class="form-control" type="date" name="fechaInicio" id="fechaInicio" />
+                    <label asp-for="Contratacion.FechaInicio">Fecha de inicio:</label>
+                    <input class="form-control" type="date"
+                           asp-for="Contratacion.FechaInicio" />
                 </div>
+            </div>
+            <div class="col-sm-3">
                 <div class="form-group">
-                    <label for="fechaFin">Fecha de Fin:</label>
-                    <input class="form-control" type="date" name="fechaFin" id="fechaFin" />
-                </div>
-                <div class="form-group">
-                    <label for="importeTotal">Importe Total:</label>
-                    <input class="form-control" type="number" step="0.01" name="importeTotal" id="importeTotal" />
-                </div>
-                <div class="form-group">
-                    <label for="saldoPendiente">Saldo Pendiente:</label>
-                    <input class="form-control" type="number" step="0.01" name="saldoPendiente" id="saldoPendiente" />
+                    <label asp-for="Contratacion.FechaFin">Fecha de fin:</label>
+                    <input class="form-control" type="date"
+                           asp-for="Contratacion.FechaFin" />
                 </div>
             </div>
         </div>
+
+        <div class="row mt-2">
+            <div class="col-sm-6">
+                <div class="form-group">
+                    <label asp-for="idCliente">Cliente:</label>
+                    <select class="form-control" asp-for="idCliente">
+                        <option value="">Seleccione un cliente</option>
+                        @foreach (var unCliente in Model.Clientes)
+                        {
+                            <option value="@unCliente.Id">@unCliente.Nombre</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="form-group">
+                    <label asp-for="idEvento">Evento:</label>
+                    <select class="form-control" asp-for="idEvento">
+                        <option value="">Seleccione un evento</option>
+                        @foreach (var unEvento in Model.Eventos)
+                        {
+                            <option value="@unEvento.Id">@unEvento.Nombre</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+
         <hr />
+
+        <h2 class="h4">Líneas de contratación</h2>
+
         <div class="row">
-            <div class="mt-2">
-                <button class="btn btn-success" type="submit" asp-page-handler="Agregar">Agregar</button>
+            <div class="col-sm-1">
+                <div class="form-group">
+                    <label asp-for="idLinea">ID:</label>
+                    <input class="form-control" type="text"
+                           asp-for="idLinea" readonly />
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label asp-for="idEquipamiento">Equipamiento:</label>
+                    <select class="form-control" asp-for="idEquipamiento"
+                            onchange="document.getElementById('btnPrecio')?.click();">
+                        <option value="">Seleccione un equipamiento</option>
+                        @foreach (var unEquipamiento in Model.Equipamientos)
+                        {
+                            <option value="@unEquipamiento.Id">@unEquipamiento.Nombre</option>
+                        }
+                    </select>
+                    <button id="btnPrecio" type="submit"
+                            asp-page-handler="CargarPrecio" hidden></button>
+                </div>
+            </div>
+            <div class="col-sm-2">
+                <div class="form-group">
+                    <label for="precio">Precio de alquiler:</label>
+                    <input class="form-control" type="text" id="precio"
+                           value="@Model.Precio" readonly />
+                </div>
+            </div>
+            <div class="col-sm-2">
+                <div class="form-group">
+                    <label asp-for="Cantidad">Cantidad:</label>
+                    <input class="form-control" type="number"
+                           asp-for="Cantidad" min="1"
+                           onchange="document.getElementById('btnSubTotal')?.click();" />
+                    <button id="btnSubTotal" type="submit"
+                            asp-page-handler="CalcularSubTotal" hidden></button>
+                </div>
+            </div>
+            <div class="col-sm-2">
+                <div class="form-group">
+                    <label for="subtotal">Subtotal:</label>
+                    <input class="form-control" type="text" id="subtotal"
+                           value="@Model.SubTotal" readonly />
+                </div>
+            </div>
+            <div class="col-sm-2">
+                <div class="form-group">
+                    <label asp-for="SaldoPendiente">Saldo pendiente:</label>
+                    <input class="form-control" type="number"
+                           asp-for="SaldoPendiente" min="0" step="0.01" />
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-2">
+            <div class="col">
+                <button class="btn btn-info" type="submit"
+                        asp-page-handler="AgregarLinea">
+                    Agregar línea
+                </button>
+            </div>
+        </div>
+
+        <hr />
+
+        <table class="table text-center">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Equipamiento</th>
+                    <th>Precio de alquiler</th>
+                    <th>Cantidad</th>
+                    <th>Subtotal</th>
+                    <th>Saldo pendiente</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.LineaContratacion != null && Model.LineaContratacion.Any())
+                {
+                    foreach (var unaLinea in Model.LineaContratacion)
+                    {
+                        <tr>
+                            <td>@unaLinea.Id</td>
+                            <td>@unaLinea.Equipamiento.Nombre</td>
+                            <td>@unaLinea.Equipamiento.PrecioAlquiler</td>
+                            <td>@unaLinea.Cantidad</td>
+                            <td>@unaLinea.SubTotal</td>
+                            <td>@unaLinea.SaldoPendiente</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6">No hay líneas ingresadas</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <hr />
+
+        <div class="row justify-content-end">
+            <div class="col-sm-2">
+                <div class="form-group">
+                    <label for="total">Total:</label>
+                    <input class="form-control" type="text" id="total"
+                           value="@Model.Total" readonly />
+                </div>
+            </div>
+        </div>
+
+        <hr />
+
+        <div class="row justify-content-end">
+            <div class="col-sm-auto">
+                <button class="btn btn-success" type="submit"
+                        asp-page-handler="AgregarContratacion">
+                    Guardar
+                </button>
                 <a class="btn btn-warning" asp-page="./ListarContrataciones">Volver</a>
             </div>
         </div>
@@ -46,8 +200,7 @@
 
     @if (!string.IsNullOrEmpty(Model.Mensaje))
     {
-        <br />
-        <div class="alert alert-danger" role="alert">
+        <div class="alert alert-danger mt-3" role="alert">
             @Model.Mensaje
         </div>
     }

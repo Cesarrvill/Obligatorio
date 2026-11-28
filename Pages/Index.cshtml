@@ -1,14 +1,22 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Punto Audiovisual";
+    Layout = "/Pages/Shared/_Layout.cshtml";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-    <p>Clientes: <a href="/PageClientes/Listar">Clientes Listar</a> page.</p>
-    <p>Eventos: <a href="/PageEventos/ListarEventos">Eventos Listar</a> page.</p>
-    <p>Equipamientos: <a href="/PageEquipamiento/ListarEquipamiento">Equipamientos Listar</a> page.</p>
-    <p>Contrataciones: <a href="/PageContrataciones/ListarContrataciones">Contrataciones Listar</a> page.</p>
-</div>
+<main class="container py-4">
+    <div class="mx-auto bg-light border rounded-4 shadow-sm text-center p-3 p-md-4"
+         style="max-width: 1000px;">
+
+        <h1 class="display-5 fw-bold mb-2">Punto Audiovisual</h1>
+
+        <p class="lead text-muted mb-4">
+            Alquiler de equipos de sonido, iluminación y video para eventos.
+        </p>
+
+        <img src="@Url.Content("~/imagen/PuntoA.png")"
+             alt="Equipos audiovisuales disponibles para alquilar"
+             class="img-fluid w-100 rounded-3 d-block" />
+    </div>
+</main>

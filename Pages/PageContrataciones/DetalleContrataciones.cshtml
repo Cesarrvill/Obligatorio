@@ -1,0 +1,82 @@
+﻿@page
+@model Obligatorio.Pages.DetalleContratacionesModel 
+@{
+    ViewData["Title"] = "Detalle de Contratación";
+}
+
+<div class="text-left">
+    <h1 class="display-4 text-center">Detalle de Contratación</h1>
+    <hr />
+
+    <dl class="row">
+        <dt class="col-sm-2">ID</dt>
+        <dd class="col-sm-10">@Model.contratacion.Id</dd>
+
+        <dt class="col-sm-2">Fecha</dt>
+        <dd class="col-sm-10">@Model.contratacion.Fecha.ToShortDateString()</dd>
+
+        <dt class="col-sm-2">Fecha de inicio</dt>
+        <dd class="col-sm-10">@Model.contratacion.FechaInicio.ToShortDateString()</dd>
+
+        <dt class="col-sm-2">Fecha de fin</dt>
+        <dd class="col-sm-10">@Model.contratacion.FechaFin.ToShortDateString()</dd>
+
+        <dt class="col-sm-2">Cliente</dt>
+        <dd class="col-sm-10">@(Model.contratacion.Cliente?.Nombre)</dd>
+
+        <dt class="col-sm-2">Evento</dt>
+        <dd class="col-sm-10">@(Model.contratacion.Evento?.Nombre)</dd>
+    </dl>
+
+    <hr />
+
+    <table class="table text-center">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Equipamiento</th>
+                <th>Precio de alquiler</th>
+                <th>Cantidad</th>
+                <th>Subtotal</th>
+                <th>Saldo pendiente</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.contratacion.LineasContratacion != null
+                && Model.contratacion.LineasContratacion.Count > 0)
+            {
+                foreach (var unaLinea in Model.contratacion.LineasContratacion)
+                {
+                    <tr>
+                        <td>@unaLinea.Id</td>
+                        <td>@(unaLinea.Equipamiento?.Nombre)</td>
+                        <td>@(unaLinea.Equipamiento?.PrecioAlquiler.ToString("N2"))</td>
+                        <td>@unaLinea.Cantidad</td>
+                        <td>@unaLinea.SubTotal.ToString("N2")</td>
+                        <td>@unaLinea.SaldoPendiente.ToString("N2")</td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="6">No hay líneas ingresadas</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="5" class="text-end"><strong>Total</strong></td>
+                <td>@Model.contratacion.Total.ToString("N2")</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <hr />
+
+    <div class="row">
+        <div class="mt-2">
+            <a class="btn btn-warning" asp-page="./ListarContrataciones">Volver</a>
+        </div>
+    </div>
+</div>

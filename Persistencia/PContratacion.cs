@@ -1,79 +1,177 @@
 ﻿
-using Obligatorio.Dominio.Entidades;
+using System;
+using System.Collections.Generic;
 using System.Data;
+using System.Globalization;
+using Obligatorio.Dominio;
+using Obligatorio.Dominio.Entidades;
 
 namespace Obligatorio.Persistencia
 {
     public class PContratacion
     {
-
-
         private Conexion Conexion = new Conexion();
 
         public List<Contratacion> ListaContrataciones()
         {
-            string sql = "SELECT * FROM Contratacion";
+            string sql = "SELECT id, fecha, fecha_inicio, fecha_fin, "
+                + "idCliente, idEvento, total FROM dbo.Contratacion ORDER BY id";
 
             DataSet datos = Conexion.Consultar(sql);
-
             List<Contratacion> lista = new List<Contratacion>();
+            Controladora unaControladora = new Controladora();
 
             foreach (DataRow fila in datos.Tables[0].Rows)
             {
+                int id = Convert.ToInt32(fila["id"]);
+
                 Contratacion unaContratacion = new Contratacion(
-                    int.Parse(fila[0].ToString()),
-                    DateTime.Parse(fila[1].ToString()),
-                    DateTime.Parse(fila[2].ToString()),
-                    DateTime.Parse(fila[3].ToString()),
-                    decimal.Parse(fila[4].ToString()),
-                    decimal.Parse(fila[5].ToString())
-                    );
+                    id,
+                    Convert.ToDateTime(fila["fecha"]),
+                    Convert.ToDateTime(fila["fecha_inicio"]),
+                    Convert.ToDateTime(fila["fecha_fin"]),
+                    unaControladora.BuscarCliente(Convert.ToInt32(fila["idCliente"])),
+                    unaControladora.BuscarEvento(Convert.ToInt32(fila["idEvento"])),
+                    ListaLineasContratacion(id),
+                    Convert.ToDecimal(fila["total"])
+                );
 
                 lista.Add(unaContratacion);
             }
+
             return lista;
         }
 
+        public List<LineaContratacion> ListaLineasContratacion(int pIdContratacion)
+        {
+            string sql = "SELECT id, idEquipamiento, cantidad, subtotal, saldo_pendiente "
+                + "FROM dbo.LineaContratacion WHERE idContratacion = "
+                + pIdContratacion + " ORDER BY id";
+
+            DataSet datos = Conexion.Consultar(sql);
+            List<LineaContratacion> lista = new List<LineaContratacion>();
+            Controladora unaControladora = new Controladora();
+
+            foreach (DataRow fila in datos.Tables[0].Rows)
+            {
+                LineaContratacion unaLinea = new LineaContratacion(
+                    Convert.ToInt32(fila["id"]),
+                    unaControladora.BuscarEquipamiento(
+                    Convert.ToInt32(fila["idEquipamiento"])),
+                    Convert.ToInt32(fila["cantidad"]),
+                    Convert.ToDecimal(fila["subtotal"]),
+                    Convert.ToDecimal(fila["saldo_pendiente"])
+                );
+
+                lista.Add(unaLinea);
+            }
+
+            return lista;
+        }
 
         public bool Alta(Contratacion unaContratacion)
         {
-            string sql = "INSERT INTO contratacion (id, fecha, fecha_inicio, fecha_fin, importe_total, saldo_pendiente) "
-                + "VALUES (" + unaContratacion.Id + ",'" + unaContratacion.Fecha.ToString("yyyy-MM-dd") + "','"
-                + unaContratacion.FechaInicio.ToString("yyyy-MM-dd") + "','" + unaContratacion.FechaFin.ToString("yyyy-MM-dd") + "',"
-                + unaContratacion.ImporteTotal.ToString(System.Globalization.CultureInfo.InvariantCulture) + ","
-                + unaContratacion.SaldoPendiente.ToString(System.Globalization.CultureInfo.InvariantCulture) + ")";
+            if (unaContratacion.Cliente == null
+                || unaContratacion.Evento == null
+                || unaContratacion.LineasContratacion == null
+                || unaContratacion.LineasContratacion.Count == 0)
+            {
+                return false;
+            }
 
-            return Conexion.Ejecutar(sql);
+            decimal total = 0;
+
+            foreach (LineaContratacion unaLinea in unaContratacion.LineasContratacion)
+            {
+                if (unaLinea.Equipamiento == null)
+                {
+                    return false;
+                }
+
+                total += unaLinea.SubTotal;
+            }
+
+            string sql = "INSERT INTO dbo.Contratacion "
+                + "(fecha, fecha_inicio, fecha_fin, idCliente, idEvento, total) "
+                + "VALUES (" + FechaSql(unaContratacion.Fecha) + ", "
+                + FechaSql(unaContratacion.FechaInicio) + ", "
+                + FechaSql(unaContratacion.FechaFin) + ", "
+                + unaContratacion.Cliente.Id + ", "
+                + unaContratacion.Evento.Id + ", "
+                + total.ToString(CultureInfo.InvariantCulture) + "); "
+                + "DECLARE @IdContratacion INT = CONVERT(INT, SCOPE_IDENTITY()); ";
+
+            foreach (LineaContratacion unaLinea in unaContratacion.LineasContratacion)
+            {
+                sql += "INSERT INTO dbo.LineaContratacion "
+                    + "(idContratacion, idEquipamiento, cantidad, subtotal, saldo_pendiente) "
+                    + "VALUES (@IdContratacion, "
+                    + unaLinea.Equipamiento.Id + ", "
+                    + unaLinea.Cantidad + ", "
+                    + unaLinea.SubTotal.ToString(CultureInfo.InvariantCulture) + ", "
+                    + unaLinea.SaldoPendiente.ToString(CultureInfo.InvariantCulture) + "); ";
+            }
+
+            return EjecutarEnTransaccion(sql);
         }
 
         public bool Baja(int pId)
         {
-            string sql = "DELETE FROM contratacion WHERE id = " + pId.ToString();
+            string sql = "DELETE FROM dbo.LineaContratacion WHERE idContratacion = "
+                + pId + "; "
+                + "DELETE FROM dbo.Contratacion WHERE id = " + pId + "; "
+                + "IF @@ROWCOUNT = 0 "
+                + "THROW 50001, 'La contratación no existe.', 1; ";
 
-            return Conexion.Ejecutar(sql);
+            return EjecutarEnTransaccion(sql);
         }
 
         public bool Modificar(Contratacion unaContratacion)
         {
-            string sql = "UPDATE contratacion "
-                + "SET fecha = '" + unaContratacion.Fecha.ToString("yyyy-MM-dd") + "',"
-                + "fecha_inicio = '" + unaContratacion.FechaInicio.ToString("yyyy-MM-dd") + "',"
-                + "fecha_fin = '" + unaContratacion.FechaFin.ToString("yyyy-MM-dd") + "',"
-                + "importe_total = " + unaContratacion.ImporteTotal.ToString(System.Globalization.CultureInfo.InvariantCulture) + ","
-                + "saldo_pendiente = " + unaContratacion.SaldoPendiente.ToString(System.Globalization.CultureInfo.InvariantCulture) + " "
-                + "WHERE id = " + unaContratacion.Id.ToString();
+            if (unaContratacion.Cliente == null || unaContratacion.Evento == null)
+            {
+                return false;
+            }
+
+            string sql = "UPDATE dbo.Contratacion "
+                + "SET fecha = " + FechaSql(unaContratacion.Fecha) + ", "
+                + "fecha_inicio = " + FechaSql(unaContratacion.FechaInicio) + ", "
+                + "fecha_fin = " + FechaSql(unaContratacion.FechaFin) + ", "
+                + "idCliente = " + unaContratacion.Cliente.Id + ", "
+                + "idEvento = " + unaContratacion.Evento.Id + " "
+                + "WHERE id = " + unaContratacion.Id;
 
             return Conexion.Ejecutar(sql);
         }
 
         public int ProximoId()
         {
-            string sql = "SELECT (ISNULL(MAX(id),0)+1) FROM contratacion";
+            string sql = "SELECT ISNULL(MAX(id), 0) + 1 FROM dbo.Contratacion";
             DataSet datos = Conexion.Consultar(sql);
-            DataRowCollection filas = datos.Tables[0].Rows;
-            var campo = filas[0];
-            int Id = int.Parse(campo[0].ToString());
-            return Id;
+
+            return Convert.ToInt32(datos.Tables[0].Rows[0][0]);
+        }
+
+        private bool EjecutarEnTransaccion(string sql)
+        {
+            string instrucciones = "SET XACT_ABORT ON; "
+                + "BEGIN TRY "
+                + "BEGIN TRANSACTION; "
+                + sql
+                + "COMMIT TRANSACTION; "
+                + "END TRY "
+                + "BEGIN CATCH "
+                + "IF XACT_STATE() <> 0 ROLLBACK TRANSACTION; "
+                + "THROW; "
+                + "END CATCH;";
+
+            return Conexion.Ejecutar(instrucciones);
+        }
+
+        private string FechaSql(DateTime fecha)
+        {
+            return "'" + fecha.ToString(
+                "yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture) + "'";
         }
     }
 }

@@ -14,7 +14,7 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+        <nav class="navbar navbar-expand-md navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container">
                 <a class="navbar-brand" asp-area="" asp-page="/Index">Punto Audiovisual</a>
 
@@ -28,7 +28,7 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
-                <div id="menuPrincipal" class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                <div id="menuPrincipal" class="navbar-collapse collapse justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-page="/PageClientes/Listar">Clientes</a>
@@ -42,6 +42,31 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-page="/PageContrataciones/ListarContrataciones">Contrataciones</a>
                         </li>
+                        <li class="nav-item dropdown">
+                            <button class="nav-link dropdown-toggle" type="button"
+                                    id="menuReportes" data-bs-toggle="dropdown" aria-expanded="false">
+                                Reportes
+                            </button>
+
+                            <ul class="dropdown-menu" aria-labelledby="menuReportes">
+                                <li>
+                                    <a class="dropdown-item" asp-page="/PageReportes/AlquilerXCliente">
+                                        Alquileres por Cliente
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-page="/PageReportes/AlquilerXEquipamiento">
+                                        Alquileres por Equipamiento
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-page="/PageReportes/AlquilerXFecha">
+                                        Alquileres entre Fechas
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
                     </ul>
                 </div>
             </div>

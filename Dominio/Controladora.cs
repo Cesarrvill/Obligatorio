@@ -13,11 +13,8 @@ namespace Obligatorio.Dominio
 
         private static List<Cliente> aListaClientes = new List<Cliente>();
         private static List<Evento> aListaEventos = new List<Evento>();
-        private static List<Equipamiento> aListaEquipamientos =
-            new List<Equipamiento>();
-
-        private static readonly List<LineaContratacion> aListaLineasContratacion =
-            new List<LineaContratacion>();
+        private static List<Equipamiento> aListaEquipamientos = new List<Equipamiento>();
+        private static readonly List<LineaContratacion> aListaLineasContratacion = new List<LineaContratacion>();
 
         public Controladora()
         {

@@ -1,0 +1,75 @@
+﻿@page
+@model Obligatorio.Pages.PageReportes.DetalleModel
+@{
+    ViewData["Title"] = "Detalle de Alquiler";
+    var alquiler = Model.Alquiler;
+}
+
+<h1 class="display-4 text-center">Detalle de Alquiler</h1>
+
+@if (alquiler != null)
+{
+    <dl class="row">
+        <dt class="col-sm-3">ID</dt>
+        <dd class="col-sm-9">@alquiler.Id</dd>
+
+        <dt class="col-sm-3">Fecha</dt>
+        <dd class="col-sm-9">@alquiler.Fecha.ToString("dd/MM/yyyy")</dd>
+
+        <dt class="col-sm-3">Fecha de inicio</dt>
+        <dd class="col-sm-9">@alquiler.FechaInicio.ToString("dd/MM/yyyy")</dd>
+
+        <dt class="col-sm-3">Fecha de fin</dt>
+        <dd class="col-sm-9">@alquiler.FechaFin.ToString("dd/MM/yyyy")</dd>
+
+        <dt class="col-sm-3">Cliente</dt>
+        <dd class="col-sm-9">@(alquiler.Cliente?.Nombre)</dd>
+
+        <dt class="col-sm-3">Evento</dt>
+        <dd class="col-sm-9">@(alquiler.Evento?.Nombre)</dd>
+    </dl>
+
+    <div class="table-responsive">
+        <table class="table text-center">
+            <thead>
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Equipamiento</th>
+                    <th scope="col">Cantidad</th>
+                    <th scope="col">Subtotal</th>
+                    <th scope="col">Saldo pendiente</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (alquiler.LineasContratacion == null || !alquiler.LineasContratacion.Any())
+                {
+                    <tr>
+                        <td colspan="5">No hay líneas para mostrar.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var unaLinea in alquiler.LineasContratacion)
+                    {
+                        <tr>
+                            <td>@unaLinea.Id</td>
+                            <td>@(unaLinea.Equipamiento?.Nombre)</td>
+                            <td>@unaLinea.Cantidad</td>
+                            <td>$ @unaLinea.SubTotal.ToString("N2")</td>
+                            <td>$ @unaLinea.SaldoPendiente.ToString("N2")</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="5" class="text-end">
+                        Total del alquiler: <strong>$ @alquiler.Total.ToString("N2")</strong>
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+}
+
+<a class="btn btn-warning" asp-page="@Model.PaginaVolver">Volver</a>

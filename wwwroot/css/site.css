@@ -12,13 +12,13 @@
 }
 
 html {
-    position: relative;
-    min-height: 100%;
     font-size: 15px;
 }
 
 body {
-    margin-bottom: 72px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
     background: var(--fondo);
     color: var(--texto);
     font-family: system-ui, "Segoe UI", sans-serif;
@@ -36,7 +36,8 @@ header .navbar {
 header .navbar-brand {
     color: #fff;
     font-weight: 750;
-    margin-right: 1.5rem;
+    margin-right: 1rem;
+    white-space: normal;
 }
 
     header .navbar-brand:hover,
@@ -80,13 +81,18 @@ main[role="main"] {
     box-shadow: var(--sombra);
 }
 
-main .display-4 {
-    margin-bottom: 1.5rem;
-    color: var(--azul-noche);
-    font-size: clamp(1.65rem, 3.2vw, 2.45rem);
-    font-weight: 750;
-    letter-spacing: -.025em;
+.portada {
+    max-width: 1000px;
 }
+
+    .portada h1,
+    main .display-4 {
+        margin-bottom: 1.5rem;
+        color: var(--azul-noche);
+        font-size: clamp(1.65rem, 3.2vw, 2.45rem);
+        font-weight: 750;
+        letter-spacing: -.025em;
+    }
 
 main h2 {
     color: var(--azul-noche);
@@ -181,8 +187,12 @@ main .btn-warning {
 
 /* Listados y líneas de contratación */
 
-main .table {
+main .table-responsive {
     margin-top: 1rem;
+}
+
+main .table {
+    overflow-wrap: anywhere;
     color: var(--texto);
     vertical-align: middle;
 }
@@ -215,6 +225,11 @@ main .table {
         font-weight: 700;
     }
 
+    main .table th,
+    main .table td:has(.btn) {
+        overflow-wrap: normal;
+    }
+
     main .table td .btn {
         margin: .12rem;
     }
@@ -226,9 +241,7 @@ main .alert {
 /* Pie de página */
 
 footer.footer {
-    position: absolute;
-    bottom: 0;
-    width: 100%;
+    margin-top: auto;
     background-color: #e6edf4;
     line-height: normal;
     white-space: normal;
@@ -242,12 +255,13 @@ footer.footer {
         margin-top: 1rem;
     }
 
-    main .table {
-        display: block;
-        width: 100%;
-        overflow-x: auto;
-        white-space: nowrap;
+    main .table th {
+        min-width: 6rem;
     }
+
+        main .table th:first-child {
+            min-width: 0;
+        }
 
     header .navbar-collapse {
         margin-top: .5rem;

@@ -1,5 +1,6 @@
 ﻿@page
 @model Obligatorio.Pages.Contrataciones.ListarModel
+
 @{
     ViewData["Title"] = "Listado de Contrataciones";
 }
@@ -12,60 +13,63 @@
             <a class="btn btn-success" asp-page="./AltaContrataciones">Agregar</a>
         </div>
     </div>
-    <table class="table text-center">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Fecha</th>
-                <th>Fecha de inicio</th>
-                <th>Fecha de fin</th>
-                <th>Cliente</th>
-                <th>Evento</th>
-                <th>Total</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
 
-        <tbody>
-            @if (Model.Contrataciones != null && Model.Contrataciones.Any())
-            {
-                foreach (var unaContratacion in Model.Contrataciones)
+    <div class="table-responsive">
+        <table class="table text-center">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Fecha</th>
+                    <th>Fecha de inicio</th>
+                    <th>Fecha de fin</th>
+                    <th>Cliente</th>
+                    <th>Evento</th>
+                    <th>Total</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model.Contrataciones != null && Model.Contrataciones.Any())
+                {
+                    foreach (var unaContratacion in Model.Contrataciones)
+                    {
+                        <tr>
+                            <td>@unaContratacion.Id</td>
+                            <td>@unaContratacion.Fecha.ToShortDateString()</td>
+                            <td>@unaContratacion.FechaInicio.ToShortDateString()</td>
+                            <td>@unaContratacion.FechaFin.ToShortDateString()</td>
+                            <td>@(unaContratacion.Cliente?.Nombre)</td>
+                            <td>@(unaContratacion.Evento?.Nombre)</td>
+                            <td>@unaContratacion.Total.ToString("N2")</td>
+                            <td>
+                                <div>
+                                    <a class="btn btn-primary"
+                                       asp-page="./ModificarContrataciones"
+                                       asp-route-id="@unaContratacion.Id"
+                                       aria-label="Modificar contratación">
+                                        <i class="fa fa-edit" aria-hidden="true"></i>
+                                    </a>
+                                    <a class="btn btn-danger"
+                                       asp-page="./EliminarContrataciones"
+                                       asp-route-id="@unaContratacion.Id"
+                                       aria-label="Eliminar contratación">
+                                        <i class="fa fa-trash" aria-hidden="true"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
                 {
                     <tr>
-                        <td>@unaContratacion.Id</td>
-                        <td>@unaContratacion.Fecha.ToShortDateString()</td>
-                        <td>@unaContratacion.FechaInicio.ToShortDateString()</td>
-                        <td>@unaContratacion.FechaFin.ToShortDateString()</td>
-                        <td>@(unaContratacion.Cliente?.Nombre)</td>
-                        <td>@(unaContratacion.Evento?.Nombre)</td>
-                        <td>@unaContratacion.Total.ToString("N2")</td>
-                        <td>
-                            <div>
-                                <a class="btn btn-primary"
-                                   asp-page="./ModificarContrataciones"
-                                   asp-route-id="@unaContratacion.Id"
-                                   aria-label="Modificar contratación">
-                                    <i class="fa fa-edit" aria-hidden="true"></i>
-                                </a>
-                                <a class="btn btn-danger"
-                                   asp-page="./EliminarContrataciones"
-                                   asp-route-id="@unaContratacion.Id"
-                                   aria-label="Eliminar contratación">
-                                    <i class="fa fa-trash" aria-hidden="true"></i>
-                                </a>
-                            </div>
+                        <td colspan="8" class="text-center">
+                            No hay contrataciones ingresadas
                         </td>
                     </tr>
                 }
-            }
-            else
-            {
-                <tr>
-                    <td colspan="8" class="text-center">
-                        No hay contrataciones ingresadas
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+            </tbody>
+        </table>
+    </div>
 </div>

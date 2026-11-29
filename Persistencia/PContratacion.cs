@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Globalization;
@@ -57,7 +56,7 @@ namespace Obligatorio.Persistencia
                 LineaContratacion unaLinea = new LineaContratacion(
                     Convert.ToInt32(fila["id"]),
                     unaControladora.BuscarEquipamiento(
-                    Convert.ToInt32(fila["idEquipamiento"])),
+                        Convert.ToInt32(fila["idEquipamiento"])),
                     Convert.ToInt32(fila["cantidad"]),
                     Convert.ToDecimal(fila["subtotal"]),
                     Convert.ToDecimal(fila["saldo_pendiente"])
@@ -83,7 +82,7 @@ namespace Obligatorio.Persistencia
 
             foreach (LineaContratacion unaLinea in unaContratacion.LineasContratacion)
             {
-                if (unaLinea.Equipamiento == null)
+                if (unaLinea.Equipamiento == null || unaLinea.Cantidad <= 0)
                 {
                     return false;
                 }
@@ -103,11 +102,23 @@ namespace Obligatorio.Persistencia
 
             foreach (LineaContratacion unaLinea in unaContratacion.LineasContratacion)
             {
+                int idEquipamiento = unaLinea.Equipamiento.Id;
+                int cantidad = unaLinea.Cantidad;
+
+                // Descontar el stock solo si hay suficientes unidades.
+                sql += "UPDATE dbo.Equipamiento "
+                    + "SET CantidadDisponible = CantidadDisponible - " + cantidad + " "
+                    + "WHERE id = " + idEquipamiento + " "
+                    + "AND CantidadDisponible >= " + cantidad + "; "
+                    + "IF @@ROWCOUNT = 0 "
+                    + "THROW 50002, N'No hay suficiente cantidad disponible para el equipamiento "
+                    + idEquipamiento + ".', 1; ";
+
                 sql += "INSERT INTO dbo.LineaContratacion "
                     + "(idContratacion, idEquipamiento, cantidad, subtotal, saldo_pendiente) "
                     + "VALUES (@IdContratacion, "
-                    + unaLinea.Equipamiento.Id + ", "
-                    + unaLinea.Cantidad + ", "
+                    + idEquipamiento + ", "
+                    + cantidad + ", "
                     + unaLinea.SubTotal.ToString(CultureInfo.InvariantCulture) + ", "
                     + unaLinea.SaldoPendiente.ToString(CultureInfo.InvariantCulture) + "); ";
             }

@@ -1,4 +1,3 @@
-
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,8 +5,8 @@ using System.Linq;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Obligatorio.Dominio;
-using EntidadEquipamiento = Obligatorio.Dominio.Entidades.Equipamiento;
 using Obligatorio.Dominio.Entidades;
+using EntidadEquipamiento = Obligatorio.Dominio.Entidades.Equipamiento;
 
 namespace Obligatorio.Pages.Contrataciones
 {
@@ -59,7 +58,8 @@ namespace Obligatorio.Pages.Contrataciones
         {
             CargarDatos();
 
-            EntidadEquipamiento? unEquipamiento = Equipamientos.FirstOrDefault(equipo => equipo.Id == idEquipamiento);
+            EntidadEquipamiento? unEquipamiento = Equipamientos.FirstOrDefault(
+                equipo => equipo.Id == idEquipamiento);
 
             if (unEquipamiento == null)
             {
@@ -73,11 +73,7 @@ namespace Obligatorio.Pages.Contrataciones
                 return Page();
             }
 
-            int cantidadAgregada = LineaContratacion
-                .Where(linea => linea.Equipamiento.Id == unEquipamiento.Id)
-                .Sum(linea => linea.Cantidad);
-
-            if (Cantidad.Value > unEquipamiento.CantidadDisponible - cantidadAgregada)
+            if (unEquipamiento.CantidadDisponible < Cantidad.Value)
             {
                 Mensaje = "No hay suficiente cantidad disponible.";
                 return Page();
@@ -201,7 +197,8 @@ namespace Obligatorio.Pages.Contrataciones
 
             Total = LineaContratacion.Sum(linea => linea.SubTotal);
 
-            EntidadEquipamiento? unEquipamiento = Equipamientos.FirstOrDefault(equipo => equipo.Id == idEquipamiento);
+            EntidadEquipamiento? unEquipamiento = Equipamientos.FirstOrDefault(
+                equipo => equipo.Id == idEquipamiento);
 
             Precio = unEquipamiento?.PrecioAlquiler ?? 0;
             SubTotal = Precio * (Cantidad ?? 0);

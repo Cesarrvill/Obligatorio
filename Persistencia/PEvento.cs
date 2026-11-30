@@ -79,7 +79,7 @@ namespace Obligatorio.Persistencia
 
         public int ProximoId()
         {
-            string sql = "SELECT ISNULL(MAX(Id), 0) + 1 FROM dbo.Evento";
+            string sql = "SELECT ISNULL(MAX(Id), 0) + 1 FROM Evento";
             DataSet datos = Conexion.Consultar(sql);
 
             return Convert.ToInt32(datos.Tables[0].Rows[0][0]);

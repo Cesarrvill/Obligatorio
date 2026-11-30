@@ -107,10 +107,10 @@ namespace Obligatorio.Persistencia
 
                 // Descontar el stock solo si hay suficientes unidades.
                 sql += "UPDATE dbo.Equipamiento "
-                    + "SET CantidadDisponible = CantidadDisponible - " + cantidad + " "
+                    + "SET cantidad_disponible = cantidad_disponible - " + cantidad + " "
                     + "WHERE id = " + idEquipamiento + " "
-                    + "AND CantidadDisponible >= " + cantidad + "; "
-                    + "IF @@ROWCOUNT = 0 "
+                    + "AND cantidad_disponible >= " + cantidad + "; "
+                                    + "IF @@ROWCOUNT = 0 "
                     + "THROW 50002, N'No hay suficiente cantidad disponible para el equipamiento "
                     + idEquipamiento + ".', 1; ";
 

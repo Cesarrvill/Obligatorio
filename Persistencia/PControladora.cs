@@ -48,7 +48,7 @@ namespace Obligatorio.Persistencia
         }
         public int ProximoEventoId()
         {
-            return new PCliente().ProximoId();
+            return new PEvento().ProximoId();
         }
         #endregion
 

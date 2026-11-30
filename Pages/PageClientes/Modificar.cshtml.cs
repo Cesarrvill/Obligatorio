@@ -12,59 +12,75 @@ namespace Obligatorio.Pages.Clientes
     {
         public Cliente cliente { get; set; }
         public string Mensaje { get; set; } = "";
-        public void OnGet(int id)
+        public IActionResult OnGet(int id)
         {
             Controladora unaControladora = new Controladora();
             cliente = unaControladora.BuscarCliente(id);
+
+            if (cliente == null)
+            {
+                return NotFound($"No se encontró el cliente con ID {id}.");
+            }
+
+            return Page();
         }
         public IActionResult OnPostModificar()
         {
+            var formulario = Request.Form;
+
+            if (!int.TryParse(formulario["id"].ToString(), out int id) || id <= 0)
+            {
+                return BadRequest("El ID del cliente no es válido.");
+            }
+
+            Controladora unaControladora = new Controladora();
+            cliente = unaControladora.BuscarCliente(id);
+
+            if (cliente == null)
+            {
+                return NotFound($"No se encontró el cliente con ID {id}.");
+            }
+
             try
             {
-                if (Request.Form["id"] == "")
+                string nombre = formulario["nombre"].ToString().Trim();
+                string direccion = formulario["direccion"].ToString().Trim();
+                string telefono = formulario["telefono"].ToString().Trim();
+
+                if (string.IsNullOrWhiteSpace(nombre))
+                    throw new Exception("Debe ingresar el nombre del cliente.");
+
+                if (string.IsNullOrWhiteSpace(direccion))
+                    throw new Exception("Debe ingresar la dirección del cliente.");
+
+                if (string.IsNullOrWhiteSpace(telefono))
+                    throw new Exception("Debe ingresar el teléfono del cliente.");
+
+                string tipoIngresado = formulario["tipo"].ToString();
+
+                if (!Enum.TryParse(tipoIngresado, out TipoCliente tipo)
+                    || (tipo != TipoCliente.Empresa
+                        && tipo != TipoCliente.Particular
+                        && tipo != TipoCliente.Organizaciones))
                 {
-                    throw new Exception("Debe ingresar el ID del Cliente");
-                }
-                if (!int.TryParse(Request.Form["id"], out _))
-                {
-                    throw new Exception("El ID del Cliente debe ser un numero");
-                }
-                if (Request.Form["nombre"] == "")
-                {
-                    throw new Exception("Debe ingresar el Nombre del Cliente");
-                }
-                if (Request.Form["apellido"] == "")
-                {
-                    throw new Exception("Debe ingresar el Apellido del Cliente");
-                }
-                if (Request.Form["direccion"] == "")
-                {
-                    throw new Exception("Debe ingresar Dirección del Cliente");
-                }
-                if (Request.Form["telefono"] == "")
-                {
-                    throw new Exception("Debe ingresar el Teléfono del Cliente");
+                    throw new Exception("Debe seleccionar un tipo de cliente.");
                 }
 
-                int Id = int.Parse(Request.Form["id"]);
-                TipoCliente Tipo = (TipoCliente)Enum.Parse(typeof(TipoCliente), Request.Form["tipo"]);
-                string Nombre = Request.Form["nombre"];
-                string Documento = Request.Form["documento"];
-                string Telefono = Request.Form["telefono"];
-                string Email = Request.Form["email"];
-                string Direccion = Request.Form["direccion"];
-                string Activo = Request.Form["activo"];
+                string documento = formulario["documento"].ToString();
+                string email = formulario["email"].ToString();
 
+                string valorActivo = formulario["activo"][0] ?? "";
+                bool activo = valorActivo == "on"
+                    || (bool.TryParse(valorActivo, out bool valor) && valor);
 
-                Controladora unaControladora = new Controladora();
+                unaControladora.ModificarCliente(
+                    id, tipo, nombre, documento, telefono, email, direccion, activo);
 
-                unaControladora.ModificarCliente(Id,Tipo, Nombre, Documento, Telefono, Email, Direccion, bool.Parse(Activo));
-                return Redirect("/PageCliente/Listar");
-
+                return RedirectToPage("./Listar");
             }
-            catch (Exception Error)
+            catch (Exception error)
             {
-                Mensaje = Error.Message;
+                Mensaje = error.Message;
                 return Page();
             }
         }

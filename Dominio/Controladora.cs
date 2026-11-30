@@ -92,7 +92,8 @@ namespace Obligatorio.Dominio
             ClienteAModificar.Direccion = pDireccion;
             ClienteAModificar.Activo = pActivo;
 
-            return true;
+            PCliente persistencia = new PCliente();
+            return persistencia.Modificar(ClienteAModificar);
         }
 
         #endregion

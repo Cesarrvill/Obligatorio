@@ -1,4 +1,5 @@
 ﻿using System.Data;
+using System.Globalization;
 using Obligatorio.Dominio.Entidades;
 using Obligatorio.Dominio.Enums;
 
@@ -34,14 +35,18 @@ namespace Obligatorio.Persistencia
 
         public bool Alta(Equipamiento unEquipamiento)
         {
-            string sql = "INSERT INTO Equipamiento (id, nombre, descripcion, caracteristicas, tipo, cantidad_disponible, precio_alquiler) "
-                + "VALUES (" + unEquipamiento.Id + ",'" + unEquipamiento.Nombre + "','" + unEquipamiento.Descripcion + "','"
-                + unEquipamiento.Caracteristicas + "','" + unEquipamiento.Tipo + "'," + unEquipamiento.CantidadDisponible + ","
-                + unEquipamiento.PrecioAlquiler + ")";
+            string precioAlquiler = unEquipamiento.PrecioAlquiler
+                .ToString(CultureInfo.InvariantCulture);
+
+            string sql = "INSERT INTO Equipamiento "
+                + "(id, nombre, descripcion, caracteristicas, tipo, cantidad_disponible, precio_alquiler) "
+                + "VALUES (" + unEquipamiento.Id + ",'" + unEquipamiento.Nombre + "','"
+                + unEquipamiento.Descripcion + "','" + unEquipamiento.Caracteristicas + "','"
+                + unEquipamiento.Tipo + "'," + unEquipamiento.CantidadDisponible + ","
+                + precioAlquiler + ")";
 
             return Conexion.Ejecutar(sql);
         }
-
         public bool Baja(int pId)
         {
             string sql = "DELETE FROM equipamiento WHERE id = " + pId.ToString();
@@ -57,10 +62,8 @@ namespace Obligatorio.Persistencia
                 + "caracteristicas = '" + unEquipamiento.Caracteristicas + "',"
                 + "tipo = '" + unEquipamiento.Tipo + "',"
                 + "cantidad_disponible = " + unEquipamiento.CantidadDisponible + ","
-                + "precio_alquiler = " + unEquipamiento.PrecioAlquiler + ","
-                + "WHERE id = " + unEquipamiento.Id.ToString();
-
-            return Conexion.Ejecutar(sql);
+               + "precio_alquiler = " + unEquipamiento.PrecioAlquiler.ToString(System.Globalization.CultureInfo.InvariantCulture) 
+               + " WHERE id = " + unEquipamiento.Id;return Conexion.Ejecutar(sql);
         }
 
         public int ProximoId()

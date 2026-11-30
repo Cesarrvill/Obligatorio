@@ -59,7 +59,7 @@ namespace Obligatorio.Persistencia
                 + "telefono = '" + unCliente.Telefono + "',"
                 + "email = '" + unCliente.Email + "',"
                 + "direccion = '" + unCliente.Direccion + "',"
-                + "activo = " + unCliente.Activo.ToString().ToLower() + " "
+                + "activo = " + (unCliente.Activo ? "1" : "0") + " "
                 + "WHERE id = " + unCliente.Id.ToString();
 
             return Conexion.Ejecutar(sql);

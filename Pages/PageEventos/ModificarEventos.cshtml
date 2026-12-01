@@ -1,0 +1,73 @@
+﻿@page
+@model Obligatorio.Pages.PageEventos.ModificarEventoModel
+@{
+    
+    ViewData["Title"] = "Modificar Equipamiento";
+}
+<div class="text-left">
+    <h1 class="display-4 text-center">Modificar Equipamiento</h1>
+    <hr />
+    <form method="post">
+
+@*         // estos son los atributos ed eventos y la pagina esata era de equipamiento hay que cambiar todo a estos atributos: private int aId;
+        //private string aNombre;
+        //private DateTime aFecha;
+        //private EventoTipo aTipoEvento;
+        //private string aUbicacion;
+        //private TimeSpan aHoraInicio;
+        //private TimeSpan aHoraFin;
+        //private int aCantAsistentes;
+ *@
+        <div class="row">
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label for="id">ID:</label>
+                    <input class="form-control" type="text" name="id" id="id" asp-for="evento.Id" readonly />
+                </div>
+                <div class="form-group">
+                    <label for="nombre">Nombre:</label>
+                    <input class="form-control" type="text" name="nombre" id="nombre" asp-for="evento.Nombre" />
+                </div>
+                <div class="form-group">
+                    <label for="fecha">Fecha:</label>
+                    <input class="form-control" type="text" name="fecha" id="fecha" asp-for="evento.Fecha" />
+                </div>
+                <div class="form-group">
+                    <label for="tipoevento">Tipo de Evento:</label>
+                    <input class="form-control" type="text" name="tipoevento" id="tipoevento" asp-for="evento.TipoEvento" />
+                </div>
+                <div class="form-group">
+                    <label for="ubicacion">Ubicación:</label>
+                    <input class="form-control" type="text" name="ubicacion" id="ubicacion" asp-for="evento.Ubicacion" />
+                </div>
+                <div class="form-group">
+                    <label for="horainicio">Hora de Inicio:</label>
+                    <input class="form-control" type="time" name="horainicio" id="horainicio" asp-for="evento.HoraInicio" />
+                </div>
+                <div class="form-group">
+                    <label for="horafin">Hora de Fin:</label>
+                    <input class="form-control" type="time" name="horafin" id="horafin" asp-for="evento.HoraFin" />
+                </div>
+                <div class="form-group">
+                    <label for="cantasistentes">Cantidad de Asistentes:</label>
+                    <input class="form-control" type="number" name="cantasistentes" id="cantasistentes" asp-for="evento.CantAsistentes" />
+                </div>
+            </div>
+        </div>
+        <hr />
+        <div class="row">
+            <div class="mt-2">
+                <button class="btn btn-primary" type="submit" asp-page-handler="Modificar">Modificar</button>
+                <a class="btn btn-warning" asp-page="./ListarEventos">Volver</a>
+            </div>
+        </div>
+    </form>
+
+    @if (!string.IsNullOrEmpty(Model.Mensaje))
+    {
+        <br />
+        <div class="alert alert-danger" role="alert">
+            @Model.Mensaje
+        </div>
+    }
+</div>

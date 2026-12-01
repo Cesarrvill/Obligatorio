@@ -170,7 +170,7 @@ namespace Obligatorio.Dominio
             EventoAModificar.HoraFin = pHoraFin;
             EventoAModificar.CantAsistentes = pCantAsistentes;
 
-            return true;
+            return Persistencia.ModificarEvento(EventoAModificar);
         }
 
         #endregion

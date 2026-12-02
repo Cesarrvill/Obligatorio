@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Obligatorio.Dominio;
+using System.Globalization;
 using Obligatorio.Dominio.Enums;
 
 namespace Obligatorio.Pages.Equipamiento
@@ -59,7 +60,14 @@ namespace Obligatorio.Pages.Equipamiento
                 string Caracteristicas = Request.Form["caracteristicas"];
                 TipoEquipamiento.TipoEquipamento Tipo = (TipoEquipamiento.TipoEquipamento)Enum.Parse(typeof(TipoEquipamiento.TipoEquipamento), Request.Form["tipo"]);
                 int CantidadDisponible = int.Parse(Request.Form["cantidadDisponible"]);
-                decimal PrecioAlquiler = decimal.Parse(Request.Form["precioAlquiler"]);
+                string precioIngresado = Request.Form["precioAlquiler"].ToString().Trim().Replace(',', '.');
+
+                if (!decimal.TryParse(precioIngresado, NumberStyles.AllowDecimalPoint,
+                    CultureInfo.InvariantCulture, out decimal PrecioAlquiler))
+                {
+                    throw new Exception(
+                        "El precio de alquiler debe ser un número. Ejemplo: 1000,50");
+                }
 
                 Dominio.Entidades.Equipamiento unEquipamiento = new Dominio.Entidades.Equipamiento(
                     Id, Nombre, Descripcion, Caracteristicas, Tipo, CantidadDisponible, PrecioAlquiler

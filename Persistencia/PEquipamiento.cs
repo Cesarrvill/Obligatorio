@@ -26,7 +26,7 @@ namespace Obligatorio.Persistencia
                     fila[3].ToString(),
                     (TipoEquipamiento.TipoEquipamento)Enum.Parse(typeof(TipoEquipamiento.TipoEquipamento), fila[4].ToString()),
                     int.Parse(fila[5].ToString()),
-                    decimal.Parse(fila[6].ToString())
+                    fila.Field<decimal>("precio_alquiler")
                 );
                 lista.Add(unEquipamiento);
             }

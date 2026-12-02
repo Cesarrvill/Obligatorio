@@ -128,11 +128,30 @@ namespace Obligatorio.Persistencia
 
         public bool Baja(int pId)
         {
-            string sql = "DELETE FROM dbo.LineaContratacion WHERE idContratacion = "
-                + pId + "; "
-                + "DELETE FROM dbo.Contratacion WHERE id = " + pId + "; "
-                + "IF @@ROWCOUNT = 0 "
-                + "THROW 50001, 'La contratación no existe.', 1; ";
+            string sql = $"""
+        IF NOT EXISTS (
+            SELECT 1
+            FROM dbo.Contratacion WITH (UPDLOCK, HOLDLOCK)
+            WHERE id = {pId}
+        )
+            THROW 50001, N'La contratación no existe.', 1;
+
+        UPDATE equipo
+        SET cantidad_disponible = equipo.cantidad_disponible + unidades.cantidad
+        FROM dbo.Equipamiento AS equipo
+        INNER JOIN (
+            SELECT idEquipamiento, SUM(cantidad) AS cantidad
+            FROM dbo.LineaContratacion
+            WHERE idContratacion = {pId}
+            GROUP BY idEquipamiento
+        ) AS unidades ON unidades.idEquipamiento = equipo.id;
+
+        DELETE FROM dbo.LineaContratacion
+        WHERE idContratacion = {pId};
+
+        DELETE FROM dbo.Contratacion
+        WHERE id = {pId};
+        """;
 
             return EjecutarEnTransaccion(sql);
         }
@@ -153,6 +172,79 @@ namespace Obligatorio.Persistencia
                 + "WHERE id = " + unaContratacion.Id;
 
             return Conexion.Ejecutar(sql);
+        }
+
+        public bool ModificarLinea(
+    int idContratacion, int idLinea, int idEquipamiento, int cantidad, decimal saldo)
+        {
+            if (cantidad <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(cantidad));
+            }
+
+            string sql = FormattableString.Invariant($"""
+        IF NOT EXISTS (
+            SELECT 1
+            FROM dbo.Contratacion WITH (UPDLOCK, HOLDLOCK)
+            WHERE id = {idContratacion}
+        )
+            THROW 50001, N'La contratación no existe.', 1;
+
+        DECLARE @equipoAnterior INT;
+        DECLARE @cantidadAnterior INT;
+        DECLARE @subtotalAnterior DECIMAL(19,2);
+        DECLARE @subtotalNuevo DECIMAL(19,2);
+
+        SELECT @equipoAnterior = idEquipamiento,
+               @cantidadAnterior = cantidad,
+               @subtotalAnterior = subtotal
+        FROM dbo.LineaContratacion
+        WHERE id = {idLinea} AND idContratacion = {idContratacion};
+
+        IF @equipoAnterior IS NULL
+            THROW 50003, N'La línea ya no existe en esta contratación.', 1;
+
+        UPDATE dbo.Equipamiento
+        SET cantidad_disponible = cantidad_disponible + @cantidadAnterior
+        WHERE id = @equipoAnterior;
+
+        UPDATE dbo.Equipamiento
+        SET cantidad_disponible = cantidad_disponible - {cantidad}
+        WHERE id = {idEquipamiento}
+            AND cantidad_disponible >= {cantidad};
+
+        IF @@ROWCOUNT = 0
+            THROW 50002, N'No hay stock suficiente para el equipo seleccionado.', 1;
+
+        IF @equipoAnterior = {idEquipamiento}
+            SET @subtotalNuevo = ROUND(
+                @subtotalAnterior * {cantidad} / @cantidadAnterior, 2
+            );
+        ELSE
+            SELECT @subtotalNuevo = precio_alquiler * {cantidad}
+            FROM dbo.Equipamiento
+            WHERE id = {idEquipamiento};
+
+        IF {saldo} < 0 OR {saldo} > @subtotalNuevo
+            THROW 50005, N'El saldo debe estar entre cero y el subtotal.', 1;
+
+        UPDATE dbo.LineaContratacion
+        SET idEquipamiento = {idEquipamiento},
+            cantidad = {cantidad},
+            subtotal = @subtotalNuevo,
+            saldo_pendiente = {saldo}
+        WHERE id = {idLinea} AND idContratacion = {idContratacion};
+
+        UPDATE dbo.Contratacion
+        SET total = (
+            SELECT SUM(subtotal)
+            FROM dbo.LineaContratacion
+            WHERE idContratacion = {idContratacion}
+        )
+        WHERE id = {idContratacion};
+        """);
+
+            return EjecutarEnTransaccion(sql);
         }
 
         public int ProximoId()

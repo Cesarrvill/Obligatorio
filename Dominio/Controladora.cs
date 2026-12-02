@@ -308,7 +308,10 @@ namespace Obligatorio.Dominio
 
             return false;
         }
-
+        public bool ModificarLineaContratacion(int idContratacion, int idLinea, int idEquipamiento, int cantidad, decimal saldo)
+        {
+            return Persistencia.ModificarLineaContratacion(idContratacion, idLinea, idEquipamiento, cantidad, saldo);
+        }
         public bool BajaContratacion(int pId)
         {
             return Persistencia.BajaContratacion(pId);

@@ -1,0 +1,72 @@
+﻿@page
+@model Obligatorio.Pages.Contrataciones.ModificarContratacionModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Modificar Contratación";
+}
+
+<div class="text-left">
+    <h1 class="display-4 text-center">Modificar Contratación</h1>
+    <hr />
+
+    <p><strong>ID:</strong> @Model.Contratacion.Id</p>
+    <p><strong>Cliente:</strong> @(Model.Contratacion.Cliente?.Nombre)</p>
+    <p><strong>Evento:</strong> @(Model.Contratacion.Evento?.Nombre)</p>
+    <p><strong>Total:</strong> @Model.Contratacion.Total.ToString("N2")</p>
+
+    @if (!string.IsNullOrEmpty(Model.Mensaje))
+    {
+        <div class="alert alert-danger" role="alert">@Model.Mensaje</div>
+    }
+
+    <h2 class="h4">Líneas de contratación</h2>
+
+    @foreach (var linea in Model.Contratacion.LineasContratacion)
+    {
+        <form method="post" asp-page-handler="Modificar"
+              class="border rounded p-3 mb-3">
+            <input type="hidden" name="id" value="@Model.Contratacion.Id" />
+            <input type="hidden" name="idLinea" value="@linea.Id" />
+
+            <h3 class="h6">Línea @linea.Id</h3>
+
+            <div class="row">
+                <div class="col-sm-5 mb-2">
+                    <label for="equipo-@linea.Id">Equipamiento</label>
+                    <select class="form-control" id="equipo-@linea.Id"
+                            name="idEquipamiento" required>
+                        @foreach (var equipo in Model.Equipamientos)
+                        {
+                            <option value="@equipo.Id"
+                                    selected="@(equipo.Id == linea.Equipamiento?.Id)">
+                                @equipo.Nombre
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-sm-3 mb-2">
+                    <label for="cantidad-@linea.Id">Cantidad</label>
+                    <input class="form-control" id="cantidad-@linea.Id"
+                           type="number" name="cantidad" min="1" step="1"
+                           value="@linea.Cantidad" required />
+                </div>
+
+                <div class="col-sm-4 mb-2">
+                    <label for="saldo-@linea.Id">Saldo pendiente</label>
+                    <input class="form-control" id="saldo-@linea.Id"
+                           type="text" inputmode="decimal" name="saldoPendiente"
+                           value="@linea.SaldoPendiente.ToString("0.00", CultureInfo.InvariantCulture)"
+                           required />
+                </div>
+            </div>
+
+            <p>Subtotal guardado: @linea.SubTotal.ToString("N2")</p>
+
+            <button class="btn btn-primary" type="submit">Guardar línea</button>
+        </form>
+    }
+
+    <a class="btn btn-warning" asp-page="./ListarContrataciones">Volver</a>
+</div>

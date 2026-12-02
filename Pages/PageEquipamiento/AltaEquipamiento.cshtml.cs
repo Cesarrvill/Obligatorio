@@ -66,9 +66,8 @@ namespace Obligatorio.Pages.Equipamiento
                     CultureInfo.InvariantCulture, out decimal PrecioAlquiler))
                 {
                     throw new Exception(
-                        "El precio de alquiler debe ser un número. Ejemplo: 1000,50");
+                        "Ingresá un precio válido sin separador de miles. Ejemplo: 1000,50.");
                 }
-
                 Dominio.Entidades.Equipamiento unEquipamiento = new Dominio.Entidades.Equipamiento(
                     Id, Nombre, Descripcion, Caracteristicas, Tipo, CantidadDisponible, PrecioAlquiler
                 );

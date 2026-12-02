@@ -96,6 +96,10 @@ namespace Obligatorio.Persistencia
         {
             return new PContratacion().ProximoId();
         }
+        public bool ModificarLineaContratacion( int idContratacion, int idLinea, int idEquipamiento, int cantidad, decimal saldo)
+        {
+            return new PContratacion().ModificarLinea(idContratacion, idLinea, idEquipamiento, cantidad, saldo);
+        }
 
         #endregion
 
